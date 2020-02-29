@@ -224,4 +224,5 @@ When we pass a lambda expression to a method, the compiler will convert the lamb
 to the map() method, the Java compiler synthesizes it, as the following figure shows.
 ![stream internal](https://github.com/harinathatechnical/Java8/blob/images/stream_sample.PNG)
 
-
+The parameters of the lambda expression must match the parameters of the interface's abstract method. This synthesized method returns the lambda expression's result. If the return type doesn't directly match that of the abstract
+method, the synthesized method may convert the return value to a proper assignable type.
