@@ -133,3 +133,20 @@ something like this:
 
 ### Separation of Concerns
 
+A common need in applications is the separation of the core computations from the fine-grained logic the computations depend on. For example, an order-processing system may want to apply different tax computations based on the origin of transaction. Separating the tax-computation logic from the rest of the processing will help us create more reusable and extensible code.
+
+In OOP we call this separation of concern and often use the strategy pattern to solve it. The effort typically involves creating one or more interfaces and a bunch of classes to implement them.
+
+We can achieve the same now, but with far less code. And we can try out our design ideas really fast without being bogged down by a hierarchy of code that we have to lay out first.
+
+### Delaying Evaluation
+
+When creating enterprise applications, we may have to interact with web services, make database calls, process XML…the list goes on. There are so many operations that we have to perform, but not all of them are necessary all the time. Avoiding some operations or at least postponing the ones that don't have to be performed yet is one of the easiest ways to improve performance and application start-up or response time.
+
+It's a simple goal, but one that may be quite hard to implement using a pure OOP approach. We would have to fuss with object references and null checks to postpone initialization of heavyweight objects, for instance.
+
+Alternatively, we can minimize our effort and make the intent more explicit by using the new Optional class and the functional-style API it provides
+
+### Improving Testability
+Fewer things tend to break in code that has few moving parts. By nature, functional-style code is more resilient to change and requires relatively less testing effort.
+
