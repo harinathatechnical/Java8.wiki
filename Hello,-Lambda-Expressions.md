@@ -150,3 +150,78 @@ Alternatively, we can minimize our effort and make the intent more explicit by u
 ### Improving Testability
 Fewer things tend to break in code that has few moving parts. By nature, functional-style code is more resilient to change and requires relatively less testing effort.
 
+## Evolution, Not Revolution
+To reap the benefits of functional style, we don't have to switch over to another language; we simply have to change the way we use Java.
+
+Languages like C++, Java, and C# started out with support for imperative and object-oriented programming. Now all these languages also embrace the functional style of programming. We just saw examples of these two styles and discussed the benefits we derived from the functional style. Now let's look into some key concepts and practices that will help us adopt the new style.
+
+### Be Declarative
+At the core of the familiar imperative style are mutability and commanddriven programming. We create variables or objects and modify their state along the way. We also provide detailed commands or instructions to execute, such as create a loop index, increment its value, check if we reached the end, update the nth element of an array, and so on. It made sense for us to program this way in the past due to the nature of the tools and the hardware limitations.
+
+We saw how the declarative use of the contains() method—when used on an immutable collection—was far easier to work with than the imperative style.All the hard work and the lower-level details were moved into the library function and we donnt have to deal with those details. We would prefer doing everything this way if it were only easier. Immutability and declarative programming are the essence of the functional style of programming, and Java now makes them quite approachable.
+
+### Promote Immutability
+
+Mutable code has many moving parts. The more things change, the easier it is for components to break and for errors to creep in. Code where multiple variables change is hard to understand and quite difficult to parallelize. Immutability removes all these problems at the root.
+
+Java supports immutability but does not enforce it—but we can. We need to change our old habits of mutating objectss states. As much as possible, we must use immutable objects. When declaring variables, fields, and parameters, lean toward declaring them final, following the sage advice “Treat objects as immutable” from Effective
+Java , by Joshua Bloch.
+
+When creating objects, promote immutable objects such as the String class. When working with collections, create immutable or unmodifiable collections using functions like Arrays.asList() or the Collections classss unmodifiableList() method,
+for example. By avoiding mutability we can create pure functions—that is, functions with no side effects.
+
+### Avoid Side Effects
+Imagine writing a piece of code to go out to the Web to fetch a stock price and then update a shared variable. If we have a number of prices to fetch, we're forced to run these time-consuming operations sequentially. If we resort to multithreading, then we have to burden ourselves with threading and synchronization issues to prevent race conditions. The net result is poor application performance and/or lack of sleep trying to manage multiple threads. We can totally eliminate the problems by removing the side effect.
+
+A function with no side effects honors immutability and does not change its input or anything in its reach. These functions are easier to understand, have fewer errors, and are easier to optimize. The lack of side effects removes any
+concerns of race conditions or simultaneous updates. As a result we can also easily parallelize execution of such functions
+
+### Prefer Expressions Over Statements
+Statements are stubborn and force mutation. Expressions promote immutability and function composition. For example, we first used the for statement to compute the total of discounted prices. This version promoted mutation and verbose code. By switching over to the more expressive declarative version using the map() and sum() methods, which are expressions, we
+avoided mutations and were able to chain or compose functions.
+
+It's better to design with expressions and use them more than statements in our code. This will now make the code concise and easier to understand. The code will flow logically, in the same order in which we would state the problem.
+The concise version is easier to change if the problem changes.
+
+### Design with Higher-Order Functions
+
+Unlike some functional programming languages, such as Haskell, that enforce immutability, Java lets us modify variables at will. In that regard Java is not, and will never be, a pure functional programming language. However, we can write code in the functional style in Java by using higher-order functions.
+
+A higher-order function takes the concept of reuse to the next level. Instead of solely relying on objects and classes to promote reuse, with higher-order functions we can easily reuse small, focused, cohesive, and well-written functions.
+
+In OOP we're used to passing objects to methods, creating objects within methods, and returning objects from within methods. Higher-order functions do to functions what methods did to objects. With higher-order functions we can
+* • Pass functions to functions
+* • Create functions within functions
+* • Return functions from functions
+We already saw an example of passing a function to another function, and we'll see examples of creating and returning functions later. Let's look at our “passing a function to a function” example again.
+         prices.stream()
+               .filter(price -> price.compareTo(BigDecimal.valueOf(20)) > 0)
+               .map(price -> price.multiply(BigDecimal.valueOf(0.9)))
+               .reduce(BigDecimal.ZERO, BigDecimal::add);
+In this example we're sending a function, price -> price.multiply(BigDecimal.valueOf(0.9)), as an argument to map. The function being passed is created just in time, at the point of call to the higher-order function map. Generally a function has a body, a name, a parameter list, and a return type. The just-in-time function created here has a parameter list followed by an arrow (->), and then the short body. The type of the parameter may be inferred by the Java compiler here
+and the return type is implicit. This function is anonymous; it has no name.
+Rather than referring to these as anonymous functions, we call them lambda expressions.
+
+Passing anonymous functions is not a totally unknown concept in Java; we're used to passing instances of anonymous classes. If our anonymous class had only one method, we still had to go through the ceremony of creating a class,
+albeit anonymous, and instantiating it. Instead we can now enjoy a lightweight syntax in Java with lambda expressions. Additionally, we're accustomed to abstracting concepts with objects. Now we can combine that with abstracting
+behavior using lambda expressions. 
+
+## A Little Sugar to Sweeten
+
+In the past we've used a number of interfaces that only have single methods: Runnable, Callable, Comparable, and so on. These interfaces are common in the JDK library and often appear where just a single function is expected. All these existing library methods that expect a single method interface can now accept lightweight functions, thanks to the brilliant syntax sugar provided though functional interfaces.
+
+A functional interface is an interface with one abstract—unimplemented— method. Again think single-method interfaces like Runnable, Callable, Comparable, and so on, which all fit that definition. JDK 8 has more of these types of interfaces—Function, Predicate, Consumer, Supplier, and so on (for a summary of the starter set of functional interfaces
+
+We can mark a functional interface with the @FunctionalInterface annotation. The compiler does not require this annotation, but it is helpful to explicitly state the purpose that the interface serves. Furthermore, if we mark an interface with this annotation, the compiler will enforce the rules for the interface to qualify as a functional interface.
+If a method takes a functional interface as a parameter, then we can pass
+the following:
+* • An anonymous inner class, the old-fashioned way (but why would we?)
+* • A lambda expression, like we did when we called the map() method
+* • A method or constructor reference (as weell see later)
+The compiler readily accepts a lambda expression or a method/constructor reference as an argument if the method's corresponding parameter is a reference to a functional interface. 
+
+When we pass a lambda expression to a method, the compiler will convert the lambda expression to an instance of the appropriate functional interface. This conversion is not a mere generation of an inner class in place. The synthesized method of this instance conforms to the abstract method of the functional interface that corresponds to the argument. For example, the map() method takes the functional interface Function<T, R> as its parameter. In a call
+to the map() method, the Java compiler synthesizes it, as the following figure shows.
+![stream internal](https://github.com/harinathatechnical/Java8/blob/images/stream_sample.PNG)
+
+
